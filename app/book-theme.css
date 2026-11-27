@@ -499,3 +499,5 @@ h2>.heading-icon{flex:0 0 auto;margin:0}
 @media(max-width:650px){.choice-confirm-actions{display:grid;grid-template-columns:minmax(0,1fr)}.choice-confirm-actions .button{width:100%}.choice-picker .choice-preview{padding:14px}.choice-picker .preview-heading{flex-wrap:wrap}}
 
 .summon-power-uses{display:block;margin:8px 0 12px}.summons-panel{scroll-margin-top:20px}
+
+.room-note-pinned{border-color:var(--accent);border-inline-start:3px solid var(--accent)}.room-note-pinned .room-note-heading .tag{margin-bottom:8px}

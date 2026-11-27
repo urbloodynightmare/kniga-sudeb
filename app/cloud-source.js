@@ -1,4 +1,4 @@
-import {prepareBookPayload} from './book-payload.js?v=20261027-3';
+import {prepareBookPayload} from './book-payload.js?v=20261128-1';
 import {createClient} from '@supabase/supabase-js';
 import {cloudConfig} from './cloud-config.js';
 
