@@ -1,4 +1,4 @@
-import {derive,STATS,SKILLS,signed,spellCastingStats} from './engine.js?v=20261128-3';
+import {derive,STATS,SKILLS,signed,spellCastingStats} from './engine.js?v=20261128-4';
 
 // Only these public game values are shared with a room's master.
 export function masterSummary(c,dataset){
