@@ -1,21 +1,21 @@
-import {SUMMONS,summonForms,summonStats,summonWithCost,endSummonConcentration} from './summons.js?v=20261209-1';
-import {summonsView} from './summon-view.js?v=20261209-1';
-import {choiceOptions,confirmChoice} from './choice-selection.js?v=20261209-1';
-import {optimizeAvatar} from './book-payload.js?v=20261209-1';
-import {saveErrorMessage} from './save-errors.js?v=20261209-1';
-import {viewKey,rememberView,resolveView,prepareCollapsibleBlocks} from './view-memory.js?v=20261209-1';
-import {icon,actionLabel} from './icons.js?v=20261209-1';
-import {createCharacterReader} from './character-reader.js?v=20261209-1';
-import {initTheme,setTheme} from './theme.js?v=20261209-1';
-import {STATS,SKILLS,mod,signed,clamp,cleanName,normalizeDataset,createCharacter,partyTemplates,derive,rest,spendTechnique,monkWeaponProfile,spellCastingStats,setBackgroundAsiMode,featReason,validateSave,sources} from './engine.js?v=20261209-1';
-import {spellNames} from './spell-names.js?v=20261209-1';
-import {cloud} from './cloud.js?v=20261209-1';
-import {createRooms} from './rooms.js?v=20261209-1';
-import {masterSummary} from './master-summary.js?v=20261209-1';
-import {createCombat} from './combat.js?v=20261209-1';
-import {createMerchants} from './merchants.js?v=20261209-1';
-import {activeAbilities,activeResourcePool,activeCostLabel,useActiveAbility} from './active-abilities.js?v=20261209-1';
-import {WEAPON_MASTERY,MASTERY_RULES,masteryLimit,eligibleMasteryWeapons,learnedMasteries,weaponActivities} from './weapon-activities.js?v=20261209-1';
+import {SUMMONS,summonForms,summonStats,summonWithCost,endSummonConcentration} from './summons.js?v=20261209-2';
+import {summonsView} from './summon-view.js?v=20261209-2';
+import {choiceOptions,confirmChoice} from './choice-selection.js?v=20261209-2';
+import {optimizeAvatar} from './book-payload.js?v=20261209-2';
+import {saveErrorMessage} from './save-errors.js?v=20261209-2';
+import {viewKey,rememberView,resolveView,prepareCollapsibleBlocks} from './view-memory.js?v=20261209-2';
+import {icon,actionLabel} from './icons.js?v=20261209-2';
+import {createCharacterReader} from './character-reader.js?v=20261209-2';
+import {initTheme,setTheme} from './theme.js?v=20261209-2';
+import {STATS,SKILLS,mod,signed,clamp,cleanName,normalizeDataset,createCharacter,partyTemplates,derive,rest,spendTechnique,monkWeaponProfile,spellCastingStats,setBackgroundAsiMode,featReason,validateSave,sources} from './engine.js?v=20261209-2';
+import {spellNames} from './spell-names.js?v=20261209-2';
+import {cloud} from './cloud.js?v=20261209-2';
+import {createRooms} from './rooms.js?v=20261209-2';
+import {masterSummary} from './master-summary.js?v=20261209-2';
+import {createCombat} from './combat.js?v=20261209-2';
+import {createMerchants} from './merchants.js?v=20261209-2';
+import {activeAbilities,activeResourcePool,activeCostLabel,useActiveAbility} from './active-abilities.js?v=20261209-2';
+import {WEAPON_MASTERY,MASTERY_RULES,masteryLimit,eligibleMasteryWeapons,learnedMasteries,weaponActivities} from './weapon-activities.js?v=20261209-2';
 const $=s=>document.querySelector(s), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let summonPending=null;
 const hasChain=s=>s.traits.some(t=>t.id==='inv-pact-chain-trait');
@@ -29,7 +29,7 @@ document.addEventListener('change',event=>{if(event.target.id!=='summon-form-sel
 document.addEventListener('submit',event=>{
  if(event.target.id!=='summon-form')return;event.preventDefault();const context=summonPending,c=state.characters.find(c=>c.id===context?.characterId);if(!c)return;
  try{const s=derive(c,dataset),values=Object.fromEntries(new FormData(event.target)),next=summonWithCost(c,s,{...context,form:values.form,type:values.type||'fey',name:values.name});
-  mutate(()=>state.characters[state.characters.indexOf(c)]=next);summonPending=null;$('#dialog').close();requestAnimationFrame(()=>document.querySelector('#active-summons')?.scrollIntoView({block:'start',behavior:'smooth'}));toast('Существо призвано · карточка в «Умениях и магии»');
+  mutate(()=>state.characters[state.characters.indexOf(c)]=next);summonPending=null;$('#dialog').close();selectCombatPane('active-summons');requestAnimationFrame(()=>document.querySelector('#active-summons')?.scrollIntoView({block:'start',behavior:'smooth'}));toast('Существо призвано · карточка в «Умениях и магии»');
  }catch(error){toast(error.message);}
 });
 function summonAction(action,el,c,s){
@@ -127,7 +127,10 @@ function rememberCurrentView(){
  const details=Object.fromEntries([...document.querySelectorAll('#main details')].map((el,i)=>[detailsKey(el,i),el.open]));
  rememberView(viewMemory,route(),{filter,activeFilter,spellFilter,libraryKind,libraryLevel,libraryClass,libraryPage,scroll:window.scrollY,details,folds:viewMemory.views?.[viewKey(route())]?.folds||{}});
 }
-function prepareViewBlocks(){const root=$('#main');if(!root)return;const key=viewKey(route());viewMemory.views??={};const snapshot=viewMemory.views[key]??={};snapshot.folds??={};const folds=snapshot.folds;prepareCollapsibleBlocks(root,folds,()=>{viewMemory.views[key].folds=folds;rememberCurrentView();saveView();});}
+const combatPanes=['active-weapon-actions','active-class-abilities','active-spells','active-summons','active-resources'];
+function selectCombatPane(id,remember=true){const root=$('#main'),menu=root?.querySelector('.active-section-menu');if(!menu||!combatPanes.includes(id))return;for(const pane of combatPanes){const node=root.querySelector('#'+pane);node?.classList.toggle('combat-pane-hidden',pane!==id);}for(const button of menu.querySelectorAll('[data-target]'))button.setAttribute('aria-pressed',String(button.dataset.target===id));for(const node of root.querySelectorAll('.aha-combat-panel,.invocation-panel'))node.classList.toggle('combat-pane-hidden',id!=='active-spells');if(remember)try{localStorage.setItem(storageKey()+':combat-pane:'+selected,id);}catch{}}
+function prepareCombatPanes(){if(page!=='character'||section!=='spells')return;let id='active-weapon-actions';try{id=localStorage.getItem(storageKey()+':combat-pane:'+selected)||id;}catch{}selectCombatPane(combatPanes.includes(id)?id:'active-weapon-actions',false);}
+function prepareViewBlocks(){const root=$('#main');if(!root)return;prepareCombatPanes();const key=viewKey(route());viewMemory.views??={};const snapshot=viewMemory.views[key]??={};snapshot.folds??={};const folds=snapshot.folds;prepareCollapsibleBlocks(root,folds,()=>{viewMemory.views[key].folds=folds;rememberCurrentView();saveView();});}
 function navigateView(target,options={}){
  rememberCurrentView();const next=resolveView(viewMemory,target,state.characters,options);page=next.page;if(next.selected)selected=next.selected;if(next.section)section=next.section;
  const saved=viewMemory.views?.[viewKey(route())]||{};filter=saved.filter||'';activeFilter=saved.activeFilter||'';spellFilter=saved.spellFilter||'all';libraryKind=saved.libraryKind||'spells';libraryLevel=saved.libraryLevel||'all';libraryClass=saved.libraryClass||'all';libraryPage=saved.libraryPage||1;pendingViewRestore=true;render();
@@ -292,6 +295,7 @@ document.addEventListener('click',async e=>{
   if(a==='close'){if($('#dialog').dataset.returnToSpellPicker==='true')return restoreSpellPicker();return $('#dialog').close();}
   if(a==='spell-picker-back')return restoreSpellPicker();
   if(a==='submit-form'){el.closest('form')?.requestSubmit();return;}
+  if(a==='combat-pane'){selectCombatPane(el.dataset.target);return;}
   if(a==='sheet-jump'){document.getElementById(el.dataset.target)?.scrollIntoView({behavior:'smooth',block:'start'});return;}
   if(a==='create-step'){const form=el.closest('form'),step=el.dataset.step;if(!form)return;form.querySelectorAll('[data-create-panel]').forEach(x=>x.classList.toggle('active',x.dataset.createPanel===step));form.querySelectorAll('.creation-steps button').forEach(x=>x.classList.toggle('active',x.dataset.step===step));if(step==='abilities')updatePointBuy();return;}
   if(a==='point-buy'){const form=el.closest('form'),input=form?.elements[el.dataset.stat];if(!input)return;const value=Number(input.value),next=value+Number(el.dataset.delta),spent=[...form.querySelectorAll('.point-buy input[name]')].reduce((sum,x)=>sum+(POINT_BUY_COST[Number(x.value)]??99),0),extra=(POINT_BUY_COST[next]??99)-(POINT_BUY_COST[value]??99);if(next<8||next>15||extra>27-spent)return;input.value=next;updatePointBuy();return;}
@@ -438,7 +442,7 @@ $('#dialog').addEventListener('click',e=>{if(e.target===$('#dialog'))$('#dialog'
 $('#dialog').addEventListener('close',()=>{choiceDrafts.clear();spellPickerState=null;$('#dialog').dataset.returnToSpellPicker='';render();});
 window.addEventListener('storage',e=>{if(e.key===storageKey()){toast('Листы изменены в другой вкладке. Обновите страницу перед редактированием.');}});
 try{
-  [rawDataset,spells]=await Promise.all([fetch('./data/party.json?v=20261209-1').then(r=>{if(!r.ok)throw Error('Не удалось загрузить датасет');return r.json();}),fetch('./data/spells.json?v=20261209-1').then(r=>r.json())]);
+  [rawDataset,spells]=await Promise.all([fetch('./data/party.json?v=20261209-2').then(r=>{if(!r.ok)throw Error('Не удалось загрузить датасет');return r.json();}),fetch('./data/spells.json?v=20261209-2').then(r=>r.json())]);
   const stored=localStorage.getItem(STORE);state=stored?JSON.parse(stored):{characters:partyTemplates(),journal:''};
   if(!Array.isArray(state.characters))throw Error('Повреждено сохранение. Скачайте данные браузера перед сбросом.');
   dataset=normalizeDataset(state.dataset||rawDataset);selected=state.characters[0]?.id;
@@ -453,8 +457,8 @@ document.addEventListener('toggle',e=>{const id=e.target.dataset?.healthTools;if
 function equipmentForActivities(c,s){return allCharacterItems(c,s).map(item=>{const spec=weaponSpec(item),type=item.effects?.weaponType||Object.entries(WEAPONS).find(([,value])=>value===spec)?.[0];return {...item,effects:{...(item.effects||{}),...(type?{weaponType:type}:{})}};});}
 function activeDashboard(c,s){
  const abilities=activeAbilities(c,s).filter(a=>`${a.name} ${a.source} ${a.description}`.toLocaleLowerCase('ru').includes(activeFilter.toLocaleLowerCase('ru'))),pool=activeResourcePool(c,s),equipment=equipmentForActivities(c,s),masteries=learnedMasteries(c,s,equipment),weaponMoves=weaponActivities(c,s,equipment);
- return `<div class="section-heading"><div><div class="eyebrow muted">ВСЁ ДЛЯ ВАШЕГО ХОДА</div><h2>${icon('sparkles')} Умения и магия</h2></div>${btn('Своя способность','feature-edit','outline')}</div><nav class="active-section-menu" aria-label="Разделы умений">${[['active-class-abilities','Умения'],['active-weapon-actions','Атаки и приёмы'],['active-summons','Призванные'],['active-spells','Заклинания']].map(([id,label])=>btn(label,'sheet-jump','outline',`data-target="${id}"`)).join('')}</nav>
- <section class="panel active-resource-panel"><div class="panel-title"><h3>Ресурсы и отдых</h3><div class="active-rest-buttons">${btn('Свой ресурс','resource-add','outline')}${btn('Короткий отдых','rest','outline','data-long="false"')}${btn('Долгий отдых','rest','outline','data-long="true"')}</div></div><div class="active-resource-grid">${pool.map(r=>`<div class="active-resource"><div><b>${esc(cleanName(r.name))}</b><small>${r.isShortRest?(r.shortRestRegain?'Короткий отдых: +'+esc(r.shortRestRegain)+' · долгий: все':'Короткий и долгий отдых'):r.isLongRest?'Долгий отдых':'Вручную'}</small></div><div class="active-resource-counter">${btn('−','resource','outline',`data-id="${esc(r.id)}" data-delta="1" aria-label="Потратить ${esc(r.name)}" ${r.remaining<=0?'disabled':''}`)}<b>${r.remaining}<small> / ${r.max}</small></b>${btn('+','resource','outline',`data-id="${esc(r.id)}" data-delta="-1" aria-label="Восстановить ${esc(r.name)}" ${r.remaining>=r.max?'disabled':''}`)}</div></div>`).join('')||'<p class="hint">У доступных умений нет расходуемого классового ресурса.</p>'}</div></section>
+ return `<div class="section-heading"><div><div class="eyebrow muted">ВСЁ ДЛЯ ВАШЕГО ХОДА</div><h2>${icon('sparkles')} Умения и магия</h2></div>${btn('Своя способность','feature-edit','outline')}</div><nav class="active-section-menu" aria-label="Разделы умений">${[['active-weapon-actions','Атаки'],['active-class-abilities','Умения'],['active-spells','Заклинания'],['active-summons','Призывы'],['active-resources','Ресурсы и отдых']].map(([id,label])=>btn(label,'combat-pane','outline',`data-target="${id}"`)).join('')}</nav>
+ <section id="active-resources" class="panel active-resource-panel"><div class="panel-title"><h3>Ресурсы и отдых</h3><div class="active-rest-buttons">${btn('Свой ресурс','resource-add','outline')}${btn('Короткий отдых','rest','outline','data-long="false"')}${btn('Долгий отдых','rest','outline','data-long="true"')}</div></div><div class="active-resource-grid">${pool.map(r=>`<div class="active-resource"><div><b>${esc(cleanName(r.name))}</b><small>${r.isShortRest?(r.shortRestRegain?'Короткий отдых: +'+esc(r.shortRestRegain)+' · долгий: все':'Короткий и долгий отдых'):r.isLongRest?'Долгий отдых':'Вручную'}</small></div><div class="active-resource-counter">${btn('−','resource','outline',`data-id="${esc(r.id)}" data-delta="1" aria-label="Потратить ${esc(r.name)}" ${r.remaining<=0?'disabled':''}`)}<b>${r.remaining}<small> / ${r.max}</small></b>${btn('+','resource','outline',`data-id="${esc(r.id)}" data-delta="-1" aria-label="Восстановить ${esc(r.name)}" ${r.remaining>=r.max?'disabled':''}`)}</div></div>`).join('')||'<p class="hint">У доступных умений нет расходуемого классового ресурса.</p>'}</div></section>
  ${ahaCombatPanel(c,s)}${invocationPanel(s)}
  <section id="active-class-abilities" class="active-abilities-section"><div class="panel-title"><h2>Активные умения</h2><span class="tag">${abilities.length}</span></div><label class="active-search">Найти умение<input id="active-ability-search" type="search" placeholder="Название, источник или эффект…" value="${esc(activeFilter)}"></label><div class="active-ability-grid">${abilities.map(a=>`<article class="active-ability-card"><header><div><h3>${esc(a.name)}</h3><small>${esc(a.source||'Своя способность')} · ${a.level||1} ур.</small></div><span class="active-action-type">${esc(a.action)}</span></header><details><summary>Описание и условия</summary>${abilitySummary(a.description)}<p class="ability-text">${formatAbilityText(a.description)}</p></details>${a.note?`<p class="active-note">${esc(a.note)}</p>`:''}<div class="active-variants">${a.id==='tactical-mind'?btn('Бросить к10 без расхода','roll','outline','data-formula="1d10" data-label="Тактический разум"'):''}${a.variants.map(v=>`<div class="active-variant">${btn(esc(v.label),'active-use','outline',`data-id="${esc(a.id)}" data-variant="${esc(v.id)}" ${v.disabledReason?'disabled':''}`)}<small>${esc(v.disabledReason||activeCostLabel(c,s,v))}</small></div>`).join('')}</div></article>`).join('')||'<p class="hint">Здесь появятся активные умения выбранных класса, подкласса, вида и черт. Пассивные особенности остаются в листе персонажа.</p>'}</div></section>
  <section id="active-weapon-actions" class="active-weapon-section"><div class="panel-title"><h2>Атаки и приёмы</h2>${btn('+ Добавить атаку','attack-add','text-button')}${masteryLimit(c,s)?btn('Освоенное оружие','active-masteries','outline'):''}</div>${masteryLimit(c,s)?`<p class="hint">Мастерство: ${masteries.map(id=>esc(WEAPON_MASTERY[id][0])).join(', ')||'выберите освоенные виды оружия'} · до ${masteryLimit(c,s)} видов. ${Array.isArray(c.weaponMasteries)?'':'Пока выбрано по надетому оружию.'}</p>`:''}<div class="active-attack-list">${attackCards(c,s)}</div><div class="active-weapon-grid">${weaponMoves.map(a=>`<article class="active-ability-card"><header><div><h3>${esc(a.name)}</h3><small>${esc(a.source)}</small></div><span class="active-action-type">${esc(a.action)}</span></header><details><summary>Описание и условия</summary><p class="ability-text">${esc(a.description)}</p></details><p class="hint">Без расхода ресурса · эффект примените к цели по описанию.</p></article>`).join('')}</div></section>`;
