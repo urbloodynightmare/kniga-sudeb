@@ -1,6 +1,6 @@
-import {restSummons} from './summons.js?v=20261128-5';
-import {addBuiltInCharacters} from './character-additions.js?v=20261128-5';
-import {addActiveAbilityResources} from './active-abilities.js?v=20261128-5';
+import {restSummons} from './summons.js?v=20261208-1';
+import {addBuiltInCharacters} from './character-additions.js?v=20261208-1';
+import {addActiveAbilityResources} from './active-abilities.js?v=20261208-1';
 export const STATS = {str:'Сила',dex:'Ловкость',con:'Телосложение',int:'Интеллект',wis:'Мудрость',cha:'Харизма'};
 export const SKILLS = {acrobatics:['Акробатика','dex'],'animal handling':['Уход за животными','wis'],arcana:['Магия','int'],athletics:['Атлетика','str'],deception:['Обман','cha'],history:['История','int'],insight:['Проницательность','wis'],intimidation:['Запугивание','cha'],investigation:['Расследование','int'],medicine:['Медицина','wis'],nature:['Природа','int'],perception:['Внимательность','wis'],performance:['Выступление','cha'],persuasion:['Убеждение','cha'],religion:['Религия','int'],'sleight of hand':['Ловкость рук','dex'],stealth:['Скрытность','dex'],survival:['Выживание','wis']};
 export const mod = n=>Math.floor((n-10)/2);
@@ -166,6 +166,7 @@ export function derive(c,d,validationPass=0){
   }
   for(const g of abilityIncreases)for(const stat of g.stats||[])if(Object.hasOwn(STATS,stat))s.stats[stat]=Math.max(s.stats[stat],Math.min(g.max||20,s.stats[stat]+g.amount));
   const equippedItems=[...s.equipment,...(c.inventory||[])].map(item=>({...item,...(c.itemOverrides?.[item.id]||{})})).filter(item=>!item.removed&&Number(item.qty)>0&&item.equipped);
+  s.baseStats={...s.stats};
   s.itemBonuses={ac:0,spellAttack:0,spellDC:0,spellSave:0,attack:0,damage:0,meleeAttack:0,meleeDamage:0,rangedAttack:0,rangedDamage:0};s.weaponItems=[];s.advantageChecks=new Set();s.equippedArmorType='';
   for(const item of equippedItems){
     const effects=item.effects||{};
