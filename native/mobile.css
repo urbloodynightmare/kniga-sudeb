@@ -1,0 +1,156 @@
+/* Phone application shell; shared game rules and data stay unchanged. */
+html[data-platform="android"] { -webkit-tap-highlight-color:transparent; font-size:15px; }
+html[data-platform="android"] body { overscroll-behavior-y:none; background:var(--bg); }
+html[data-platform="android"] button,html[data-platform="android"] a {touch-action:manipulation;}
+.m-app {max-width:760px;margin:0 auto;min-height:100dvh;color:var(--ink);}
+.m-top {position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;background:var(--bg);border-bottom:1px solid var(--line);}
+.m-top>div:first-child {display:grid;gap:5px;min-width:0;}
+.m-top small,.m-eyebrow {font:600 10px/1.5 Arial,sans-serif;letter-spacing:1.6px;color:var(--muted);}
+.m-top>div>span {font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;}
+.m-top-actions {display:flex;align-items:center;gap:8px;}
+.m-top-actions .save-status {max-width:72px;font-size:10px;overflow-wrap:anywhere;}
+.m-top-actions .m-button {width:44px;padding:10px;}
+.m-main#main {padding:24px 20px 112px;max-width:none;min-height:calc(100dvh - 160px);}
+.m-nav {position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,760px);z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 8px max(10px,env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);box-sizing:border-box;}
+.m-nav button {display:grid;place-items:center;gap:5px;min-height:56px;padding:7px 2px;background:none;border:0;border-radius:14px;color:var(--muted);font:500 10px Arial,sans-serif;}
+.m-nav button .ui-icon {width:23px;height:23px;}
+.m-nav button[aria-current] {background:var(--subtle);color:var(--ink);font-weight:700;}
+.m-button {display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:500 14px/1.4 Arial,sans-serif;}
+.m-button .ui-icon {width:22px;height:22px;flex-shrink:0;}
+.m-primary {background:var(--button-bg);color:var(--button-fg);border-color:transparent;}
+.m-intro h1,.m-welcome h1 {font:400 32px/1.2 var(--serif);letter-spacing:-.7px;margin:10px 0 12px;}
+.m-intro p,.m-welcome p {font-size:14px;line-height:1.6;color:var(--muted);margin:0 0 24px;}
+.m-continue {display:block;text-align:left;width:100%;padding:22px;background:var(--sidebar-bg);color:var(--sidebar-ink);border:0;border-radius:22px;}
+.m-continue>div {display:flex;align-items:center;gap:16px;}
+.m-continue>div>span:last-child {display:grid;gap:9px;min-width:0;}
+.m-continue small {font-size:9px;letter-spacing:1px;opacity:.75;}
+.m-continue strong {font:400 27px var(--serif);overflow-wrap:anywhere;}
+.m-continue span span {font-size:12px;opacity:.85;}
+.m-continue .portrait.large {width:62px;height:62px;flex-shrink:0;}
+.m-continue footer {display:flex;justify-content:space-between;gap:8px;padding:18px 0 0;margin-top:20px;border-top:1px solid #ffffff30;color:inherit;font-size:12px;}
+.m-section-title {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 14px;}
+.m-section-title h2 {margin:0;font:400 23px var(--serif);}
+.m-section-title h2 small {font:14px Arial,sans-serif;color:var(--muted);}
+.m-section-title .m-button {font-size:12px;min-height:40px;padding:8px 12px;}
+.m-heroes {display:grid;gap:10px;}
+.m-hero-row {display:flex;align-items:center;gap:12px;width:100%;padding:16px;border:1px solid var(--line);border-radius:17px;background:var(--surface);text-align:left;color:var(--ink);}
+.m-hero-row .portrait {width:44px;height:44px;flex-shrink:0;}
+.m-hero-row>span:nth-child(2) {display:grid;gap:7px;min-width:0;flex:1;}
+.m-hero-row strong {font-size:15px;overflow-wrap:anywhere;}
+.m-hero-row small {font-size:11px;color:var(--muted);}
+.m-row-health {display:grid;gap:5px;text-align:right;white-space:nowrap;}
+.m-row-health>small {font-size:9px;letter-spacing:1px;}
+.m-shortcuts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.m-shortcuts .m-button {min-height:70px;flex-direction:column;align-items:flex-start;text-align:left;font-size:13px;padding:16px;}
+.m-character.character-header {padding:0 0 16px;margin:0;border:0;display:block;}
+.m-identity {display:flex;align-items:center;gap:12px;}
+.m-identity>.portrait {width:58px;height:58px;flex-shrink:0;}
+.m-identity>div {flex:1;min-width:0;}
+.m-identity h1 {font:400 28px/1.2 var(--serif);margin:0 0 7px;overflow-wrap:anywhere;}
+.m-identity p {font-size:12px;margin:0 0 5px;color:var(--muted);}
+.m-identity small {font-size:11px;color:var(--muted);}
+.m-identity>.m-button {padding:8px 12px;}
+.m-subnav {display:flex;gap:7px;overflow:auto;scrollbar-width:none;padding:4px 0 18px;}
+.m-subnav .m-button {white-space:nowrap;border-radius:30px;font-size:12px;padding:9px 14px;min-height:38px;}
+.m-subnav [aria-current] {background:var(--button-bg);color:var(--button-fg);border-color:transparent;}
+.m-quick-vitals {display:grid;grid-template-columns:1.5fr 1fr 1fr;padding:20px 16px;border:1px solid var(--line);background:var(--surface);border-radius:20px;}
+.m-quick-vitals>div {display:grid;gap:10px;text-align:center;}
+.m-quick-vitals>div+div {border-left:1px solid var(--line);}
+.m-quick-vitals small {font-size:9px;letter-spacing:1px;color:var(--muted);}
+.m-quick-vitals strong {font-size:29px;font-weight:600;}
+.m-quick-vitals strong span {font-size:15px;font-weight:400;color:var(--muted);}
+.m-game-actions {margin:12px 0 24px;}
+.m-game-actions .m-button {min-height:48px;flex-direction:row;align-items:center;padding:12px;font-size:12px;}
+.m-content-title {font:400 24px var(--serif);margin:8px 0 20px;}
+.m-character-content .sheet-navigation {display:none;}
+.m-character-content .sheet-columns {display:flex;flex-direction:column;gap:12px;}
+.m-character-content .sheet-columns>div {display:contents;}
+.m-character-content .panel {padding:18px 16px!important;margin:0 0 14px;border:1px solid var(--line);border-radius:18px;background:var(--surface);min-width:0;}
+.m-character-content #sheet-health {order:-5;scroll-margin-top:100px;}
+.m-character-content #sheet-resources {order:-4;}
+.m-character-content #sheet-abilities {order:-3;}
+.m-character-content #sheet-skills {order:-2;}
+.m-character-content .panel-title {gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+.m-character-content .panel-title h2 {font-size:22px;}
+.m-character-content .skill-list button,.m-character-content .saves button {min-height:46px;}
+.m-character-content .abilities {gap:8px;}
+.m-character-content .ability {border-radius:12px;padding:12px 4px;}
+.m-character-content .ability button {min-height:44px;}
+.m-character-content .button {min-height:44px;font-size:13px;border-radius:12px;}
+.m-character-content .health-number {font-size:44px;}
+html[data-platform="android"] dialog {width:calc(100% - 24px);max-width:560px;max-height:88dvh;border-radius:24px;padding:24px 20px;}
+html[data-platform="android"] dialog::backdrop {background:#0b1528aa;}
+html[data-platform="android"] input,html[data-platform="android"] textarea,html[data-platform="android"] select {font-size:16px;min-height:44px;}
+.m-dice-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.m-dice-grid .m-button {min-height:90px;flex-direction:column;font-size:20px;}
+.m-more-grid {display:grid;gap:9px;}
+.m-more-grid .m-button {justify-content:flex-start;min-height:52px;}
+.m-welcome {padding:24px 4px;display:grid;gap:14px;}
+.m-welcome-mark {display:grid;place-items:center;width:78px;height:78px;background:var(--subtle);border-radius:24px;margin-bottom:12px;}
+.m-welcome-mark .ui-icon {width:42px;height:42px;}
+.m-welcome h1 {font-size:35px;margin:0;}
+.m-welcome p {margin:0;}
+.m-welcome-features {display:grid;gap:0;margin:6px 0 16px;border-block:1px solid var(--line);}
+.m-welcome-features span {padding:14px 0;font-size:13px;}
+.m-welcome-features span+span {border-top:1px solid var(--line);}
+.m-main>.section-heading h1 {font-size:30px;}
+@media(min-width:650px){.m-main#main{padding-inline:32px}.m-intro h1{font-size:40px}}
+.m-continue footer span {display:block!important;color:var(--sidebar-ink);font-size:12px;}.m-top-actions .save-status {white-space:nowrap;text-overflow:ellipsis;}
+
+/* Reachable controls: persistent notes, theme and screen actions at the thumb edge. */
+.m-dock {position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,760px);z-index:30;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);}
+.m-dock .m-nav {position:static;transform:none;width:100%;border:0;padding:4px 8px 10px;}
+.m-main#main {padding-bottom:186px;}
+.m-identity .m-button {display:none;}
+.m-character-content .item-qty {display:flex;align-items:center;justify-content:center;}
+.m-character-content .item-qty input,.m-character-content #coin-amount {text-align:center!important;padding:8px!important;line-height:24px;min-height:44px;box-sizing:border-box;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield;}
+.m-character-content input[type="number"]::-webkit-inner-spin-button,.m-character-content input[type="number"]::-webkit-outer-spin-button {-webkit-appearance:none;margin:0;}
+.m-character-content .coin-card {display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:14px 5px;min-width:0;}
+.m-character-content .coin-card>div {width:100%;display:grid;justify-items:center;gap:5px;text-align:center;}
+.m-character-content .coin-card strong {width:100%;text-align:center;font-variant-numeric:tabular-nums;}
+html[data-platform="android"] dialog {position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:760px;max-height:80dvh;border-radius:24px 24px 0 0;padding:20px 20px max(24px,env(safe-area-inset-bottom));box-sizing:border-box;}
+.m-more-grid [aria-current] {background:var(--subtle);font-weight:600;}
+
+/* Older WebViews are padded natively; modern ones expose the actual safe area. */
+.m-top {padding-top:calc(16px + env(safe-area-inset-top, 0px));padding-left:max(20px,env(safe-area-inset-left, 0px));padding-right:max(20px,env(safe-area-inset-right, 0px));}
+.m-top-actions [data-action="mobile-theme"] {width:44px;height:44px;min-height:44px;padding:10px;flex-shrink:0;}
+
+/* Swipeable sections in the thumb zone. Keep the scrollbar visible as a cue. */
+.m-context-scroll {display:flex;align-items:center;gap:8px;overflow-x:auto;overflow-y:hidden;padding:10px 12px 8px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;border-bottom:1px solid var(--line);overscroll-behavior-x:contain;}
+.m-context-scroll::-webkit-scrollbar {height:4px;}
+.m-context-scroll::-webkit-scrollbar-thumb {background:var(--line);border-radius:8px;}
+.m-context-scroll .m-button {flex:0 0 auto;min-height:42px;padding:10px 16px;font-size:13px;border-radius:22px;white-space:nowrap;line-height:20px;}
+.m-context-scroll [aria-current] {background:var(--button-bg);border-color:transparent;color:var(--button-fg);}
+.m-main#main {padding-bottom:164px;}
+.m-app:not(:has(.m-context-scroll)) .m-main#main {padding-bottom:108px;}
+/* Consistent alignment for shared detail views inside the phone shell. */
+.m-app button {box-sizing:border-box;}
+.m-app .m-button {font-family:inherit;}
+.m-top {gap:10px;}
+.m-top>div:first-child {flex:1;}
+.m-top>div>span {max-width:100%;}
+.m-top-actions {flex-shrink:0;}
+.m-top-actions #save-status {max-width:80px;font:400 10px/1.35 Arial,sans-serif;letter-spacing:0;white-space:normal;text-align:right;}
+.m-character-content .section-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 18px;}
+.m-character-content .section-heading h2 {margin:0;font-size:23px;}
+.m-character-content .section-heading .eyebrow {display:none;}
+.m-character-content .section-heading .button {margin:0;}
+.m-character-content .panel-title h2 {margin:0;line-height:1.35;}
+.m-character-content .button {display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.4;padding:10px 14px;text-align:center;white-space:normal;}
+.m-character-content .button .ui-icon {flex-shrink:0;}
+.m-character-content .panel-title .button {min-height:40px;padding:8px 12px;}
+.m-character-content .item-main {min-width:0;overflow-wrap:anywhere;}
+.m-character-content .item-qty {margin:0;}
+.m-character-content .item-qty input {width:58px;min-width:0;margin:0;}
+.m-character-content .item-actions {align-items:center;gap:6px;flex-wrap:wrap;}
+.m-character-content .item-actions .button {min-width:40px;margin:0;}
+.m-character-content .wallet-total {font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.4;}
+.m-character-content .wallet-controls label {display:grid;align-content:start;gap:8px;margin:0;}
+.m-character-content .wallet-controls input,.m-character-content .wallet-controls select {width:100%;box-sizing:border-box;margin:0;}
+.m-character-content .wallet-actions {align-items:stretch;gap:8px;}
+.m-character-content .wallet-actions .button {flex:1;}
+.m-content-title {display:none;}
+.m-character-content .health-quick {align-items:center;}
+@media(max-width:380px){.m-main#main{padding-inline:14px}.m-identity h1{font-size:25px}.m-top{padding-inline:14px}.m-top-actions #save-status{max-width:64px}.m-context-scroll .m-button{padding-inline:14px}}
+
+html[data-platform="android"] #toast {bottom:calc(156px + env(safe-area-inset-bottom, 0px));max-width:calc(100vw - 32px);width:max-content;padding:12px 18px;line-height:1.45;text-align:center;box-sizing:border-box;pointer-events:none;}

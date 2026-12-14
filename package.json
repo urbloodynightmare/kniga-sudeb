@@ -5,13 +5,26 @@
   "type": "module",
   "scripts": {
     "start": "node scripts/serve.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "build:mobile": "node scripts/build-mobile.mjs",
+    "check:mobile": "tsc -p native/tsconfig.json",
+    "android:sync": "pnpm build:mobile && cap sync android",
+    "android:open": "cap open android",
+    "android:apk": "pnpm android:sync && node scripts/build-android.mjs",
+    "android:publish": "node scripts/publish-android.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/filesystem": "^8.1.6",
+    "@capacitor/share": "^8.0.3",
     "@supabase/supabase-js": "^2.117.2",
     "fflate": "^0.8.3"
   },
   "devDependencies": {
-    "esbuild": "^0.28.2"
+    "@capacitor/cli": "8.6.3",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
   }
 }

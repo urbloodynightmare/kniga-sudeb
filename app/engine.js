@@ -1,3 +1,4 @@
+import {itemAbilityScore} from './item-rules.js';
 import {restSummons} from './summons.js?v=20261209-2';
 import {addBuiltInCharacters} from './character-additions.js?v=20261209-2';
 import {addActiveAbilityResources} from './active-abilities.js?v=20261209-2';
@@ -165,7 +166,7 @@ export function derive(c,d,validationPass=0){
     else traits.set(f.id,{...f,source:'Добавлено вручную',level:1});
   }
   for(const g of abilityIncreases)for(const stat of g.stats||[])if(Object.hasOwn(STATS,stat))s.stats[stat]=Math.max(s.stats[stat],Math.min(g.max||20,s.stats[stat]+g.amount));
-  const equippedItems=[...s.equipment,...(c.inventory||[])].map(item=>({...item,...(c.itemOverrides?.[item.id]||{})})).filter(item=>!item.removed&&Number(item.qty)>0&&item.equipped);
+  const equippedItems=[...s.equipment,...(c.inventory||[])].map(item=>({...item,...(c.itemOverrides?.[item.id]||{})})).filter(item=>!item.removed&&item.itemType!=='scroll'&&Number(item.qty)>0&&item.equipped);
   s.baseStats={...s.stats};
   s.itemBonuses={ac:0,spellAttack:0,spellDC:0,spellSave:0,attack:0,damage:0,meleeAttack:0,meleeDamage:0,rangedAttack:0,rangedDamage:0};s.weaponItems=[];s.advantageChecks=new Set();s.equippedArmorType='';
   for(const item of equippedItems){
@@ -177,11 +178,12 @@ export function derive(c,d,validationPass=0){
     else if(effects.weaponScope==='melee'){s.itemBonuses.meleeAttack+=Number(effects.attack)||0;s.itemBonuses.meleeDamage+=Number(effects.damage)||0;}
     else if(effects.weaponScope==='ranged'){s.itemBonuses.rangedAttack+=Number(effects.attack)||0;s.itemBonuses.rangedDamage+=Number(effects.damage)||0;}
     else {s.itemBonuses.attack+=Number(effects.attack)||0;s.itemBonuses.damage+=Number(effects.damage)||0;}
-    if(effects.ability&&STATS[effects.ability])s.stats[effects.ability]=Math.min(30,s.stats[effects.ability]+(Number(effects.abilityBonus)||0));
+
     if(typeof effects.advantage==='string'&&effects.advantage)s.advantageChecks.add(effects.advantage);
     const legacyImbued=!Array.isArray(item.imbuedSpells),imbuedSpells=legacyImbued?(item.imbuedSpell?.id?[item.imbuedSpell]:[]):item.imbuedSpells;
     for(const magic of imbuedSpells)if(magic?.id&&Number(magic.uses)>0)s.fixedSpells.push({type:'spell-fixed',slug:magic.id,source:item.name,itemId:item.id,uses:Number(magic.uses),rest:magic.rest||'long',key:'item-spell:'+item.id+(legacyImbued?'':':'+magic.id)});
   }
+  for(const key of Object.keys(STATS))s.stats[key]=itemAbilityScore(s.stats[key],equippedItems,key);
   s.mods=Object.fromEntries(Object.entries(s.stats).map(([k,v])=>[k,mod(v)]));
   const vars={LVL:level,PROF:prof,...Object.fromEntries(Object.entries(s.mods).map(([k,v])=>[k.toUpperCase(),v]))};
   const bonuses={};for(const b of s.bonuses){try{if(b.target==='ac'&&(!s.equippedArmorType||s.equippedArmorType==='clothing'))continue;bonuses[b.target]=(bonuses[b.target]||0)+(b.expr?expression(b.expr,vars):(b.value||0));}catch{s.warnings.push('Не удалось посчитать '+b.label);}}
